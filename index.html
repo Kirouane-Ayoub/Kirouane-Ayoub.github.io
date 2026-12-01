@@ -12,15 +12,21 @@
     <meta name="twitter:card" content="summary" />
     <title>Ayoub Kirouane</title>
     <link rel="icon" href="favicon.png" type="image/x-icon">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600&display=swap">
     <link rel="stylesheet" href="style.css" />
 </head>
 <body>
     <header class="hero">
-        <h1 class="site-name">ayoub kirouane</h1>
+        <h1 class="site-name">Ayoub Kirouane</h1>
         <p class="role">ML Lead @ Kiefer TEK · Sophea Research Lab</p>
-        <nav>
+        <nav class="index" aria-label="Sections">
             <a href="#book">Book</a>
+            <a href="#papers-section">Publications</a>
+            <a href="#projects">Projects</a>
+            <a href="#writing">Writing</a>
+            <a href="#videos">Videos</a>
+        </nav>
+        <nav class="social" aria-label="Links">
             <a href="https://github.com/kirouane-Ayoub" target="_blank">GitHub</a>
             <a href="https://scholar.google.com/citations?user=h5Lebs0AAAAJ" target="_blank" rel="noopener noreferrer">Google Scholar</a>
             <a href="https://x.com/ayoub_kirouane" target="_blank">Twitter</a>
@@ -58,24 +64,24 @@
             <div id="papers-list" class="entry-list"></div>
         </section>
 
-        <section>
+        <section id="projects">
             <h2 class="section-label">Projects</h2>
             <div id="projects-list"></div>
         </section>
 
-        <section>
+        <section id="writing">
             <h2 class="section-label">Writing</h2>
             <div id="blog-list" class="entry-list"></div>
         </section>
 
-        <section>
+        <section id="videos">
             <h2 class="section-label">Videos</h2>
             <div id="tiktok-list" class="entry-list"></div>
         </section>
     </main>
 
     <footer>
-        <p>ayoubkirouane3@gmail.com</p>
+        <p><a href="mailto:ayoubkirouane3@gmail.com">ayoubkirouane3@gmail.com</a></p>
     </footer>
 
     <script src="main.js"></script>

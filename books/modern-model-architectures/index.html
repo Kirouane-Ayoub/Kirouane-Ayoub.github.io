@@ -15,7 +15,7 @@
     <meta property="og:image:alt" content="Cover of Modern Model Architectures — Block by Block" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="../../favicon.png" type="image/png" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;600&display=swap" />
     <link rel="stylesheet" href="../../style.css" />
 </head>
 <body class="book-page">
@@ -60,9 +60,10 @@
         <section id="read" class="book-reader-section" aria-labelledby="reader-title">
             <div class="book-section-heading">
                 <h2 id="reader-title">Read online</h2>
+                <span class="reader-count" aria-live="polite"></span>
                 <a class="book-text-link" href="modern-model-architectures.pdf" target="_blank" rel="noopener">Open PDF in a new tab ↗</a>
             </div>
-            <p class="book-note reader-hint">Use your browser’s PDF controls to search, zoom, or browse the contents. If the reader isn’t available on your device, <a href="modern-model-architectures.pdf">open the PDF directly</a> or <a href="modern-model-architectures.pdf" download>download a copy</a>.</p>
+            <p class="book-note reader-hint">Scroll inside the reader to turn pages. To search the text or zoom, open the PDF in a new tab. If the reader isn’t available on your device, <a href="modern-model-architectures.pdf">open the PDF directly</a> or <a href="modern-model-architectures.pdf" download>download a copy</a>.</p>
             <object class="book-reader" data="modern-model-architectures.pdf#view=FitH" type="application/pdf" aria-label="Modern Model Architectures — full book PDF">
                 <div class="book-reader-fallback">
                     <p>Your browser cannot display the embedded PDF.</p>
@@ -80,5 +81,55 @@
         </section>
     </main>
     <footer><p>By <a class="book-text-link" href="../../">Ayoub Kirouane</a> · Built to be read, tested, and improved.</p></footer>
+    <script type="module">
+        // Render the book with PDF.js so it reads the same on every device; on any failure the native <object> viewer stays.
+        const viewer = document.querySelector(".book-reader");
+        const count = document.querySelector(".reader-count");
+        try {
+            const pdfjs = await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.min.mjs");
+            pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.8.69/pdf.worker.min.mjs";
+            const pdf = await pdfjs.getDocument(viewer.getAttribute("data").split("#")[0]).promise;
+            const first = (await pdf.getPage(1)).getViewport({ scale: 1 });
+
+            const pages = document.createElement("div");
+            pages.className = "book-pages";
+            pages.tabIndex = 0; // scrollable with the keyboard
+            pages.setAttribute("role", "region");
+            pages.setAttribute("aria-label", "Book pages");
+            const slots = [];
+            for (let n = 1; n <= pdf.numPages; n++) {
+                const slot = document.createElement("div");
+                slot.className = "book-page-slot";
+                slot.dataset.page = n;
+                slot.style.aspectRatio = `${first.width} / ${first.height}`;
+                pages.append(slot);
+                slots.push(slot);
+            }
+            viewer.replaceWith(pages);
+
+            const render = async slot => {
+                const token = (slot.token = {});
+                const page = await pdf.getPage(+slot.dataset.page);
+                const dpr = Math.min(devicePixelRatio || 1, 2); // ponytail: cap at 2x to bound canvas memory
+                const vp = page.getViewport({ scale: (slot.clientWidth * dpr) / page.getViewport({ scale: 1 }).width });
+                const canvas = document.createElement("canvas");
+                canvas.width = vp.width;
+                canvas.height = vp.height;
+                await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+                if (slot.token === token) slot.replaceChildren(canvas); // skip if the page scrolled away meanwhile
+            };
+            // Render pages near the viewport, drop the canvases of far-away ones so memory stays flat across 89 pages.
+            const near = new IntersectionObserver(entries => entries.forEach(e => {
+                if (e.isIntersecting) { if (!e.target.firstChild) render(e.target); }
+                else { e.target.token = null; e.target.replaceChildren(); }
+            }), { root: pages, rootMargin: "150% 0px" });
+            const current = new IntersectionObserver(entries => entries.forEach(e => {
+                if (e.isIntersecting) count.textContent = `Page ${e.target.dataset.page} of ${pdf.numPages}`;
+            }), { root: pages, rootMargin: "-50% 0px -50% 0px" });
+            slots.forEach(s => { near.observe(s); current.observe(s); });
+        } catch (err) {
+            console.warn("PDF.js reader unavailable, using the browser viewer", err);
+        }
+    </script>
 </body>
 </html>

@@ -17,11 +17,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // OpenAlex (fast and reliable but indexes new papers late) are queried in
     // parallel and merged — whichever answers first paints the section.
     // Thumbnails are rendered in-browser from the PDFs and cached per visitor.
+    const noThumb = new Set(); // papers whose PDF thumbnail failed to render
     const renderPapers = papers => {
         const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
         document.getElementById("papers-list").innerHTML = papers.map(p => `
             <a href="${p.absUrl}" target="_blank" class="entry">
-                <img class="paper-thumb" data-id="${p.id}" alt="">
+                ${noThumb.has(p.id) ? "" : `<img class="paper-thumb" data-id="${p.id}" alt="">`}
                 <span class="entry-title">${esc(p.title)}</span>
                 <span class="entry-meta">arXiv · ${p.year}</span>
                 <span class="entry-desc">${esc(p.summary)}</span>
@@ -119,7 +120,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     const img = document.querySelector(`img[data-id="${p.id}"]`);
                     if (img) img.src = data;
                     pdf.destroy();
-                } catch {} // ponytail: no thumbnail on failure, entry still renders
+                } catch {
+                    // drop the empty box; entry still renders as a title card
+                    noThumb.add(p.id);
+                    const img = document.querySelector(`img[data-id="${p.id}"]`);
+                    if (img) img.remove();
+                }
             }
         }).catch(() => {});
     };
@@ -140,7 +146,8 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (!match) continue;
                     const [, title, url, desc, tags] = match;
                     if (!groups.length) groups.push({ name: '', entries: [] });
-                    groups[groups.length - 1].entries.push({ title, url, tags, desc: desc.replace(/\s*\.*\s*$/, '') });
+                    const tagList = [...new Set(tags.split(',').map(t => t.trim()).filter(Boolean))].join(', ');
+                    groups[groups.length - 1].entries.push({ title, url, tags: tagList, desc: desc.replace(/\s*\.*\s*$/, '') });
                 }
             }
 
@@ -217,4 +224,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 addRowNav(container);
             });
         });
+});
+
+// Highlight the index entry for the section currently in view
+document.addEventListener("DOMContentLoaded", () => {
+    const links = [...document.querySelectorAll(".index a")];
+    const update = () => {
+        const visible = links.filter(a => !document.querySelector(a.getAttribute("href")).hidden);
+        const atBottom = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+        // current = last section whose top has passed mid-screen; at page bottom, the last one
+        let active = visible[0];
+        for (const a of visible)
+            if (document.querySelector(a.getAttribute("href")).getBoundingClientRect().top <= innerHeight * 0.5) active = a;
+        if (atBottom) active = visible[visible.length - 1];
+        links.forEach(a => a.classList.toggle("active", a === active));
+    };
+    addEventListener("scroll", update, { passive: true });
+    new ResizeObserver(update).observe(document.querySelector("main")); // re-run as async content fills sections
+    update();
 });
