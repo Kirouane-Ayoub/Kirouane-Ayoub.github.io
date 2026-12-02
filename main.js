@@ -192,38 +192,6 @@ document.addEventListener("DOMContentLoaded", () => {
             addRowNav(container);
         });
 
-    // Load TikTok videos
-    fetch("tiktok.md")
-        .then(r => r.text())
-        .then(md => {
-            const container = document.getElementById("tiktok-list");
-            if (!container) return;
-
-            const entries = md.split('\n')
-                .filter(line => line.startsWith('- ['))
-                .map(line => {
-                    const match = line.match(/- \[(.*?)\]\((.*?)\)/);
-                    if (!match) return null;
-                    const [, title, url] = match;
-                    return { title, url };
-                })
-                .filter(Boolean);
-
-            Promise.all(entries.map(e =>
-                fetch(`https://www.tiktok.com/oembed?url=${e.url}`)
-                    .then(r => r.json())
-                    .then(data => ({ ...e, img: data.thumbnail_url }))
-                    .catch(() => ({ ...e, img: '' }))
-            )).then(results => {
-                container.innerHTML = results.map(e => `
-                    <a href="${e.url}" target="_blank" class="entry">
-                        ${e.img ? `<img class="entry-thumb" src="${e.img}" alt="${e.title}" loading="lazy">` : ''}
-                        <span class="entry-title">${e.title}</span>
-                    </a>
-                `).join('');
-                addRowNav(container);
-            });
-        });
 });
 
 // Highlight the index entry for the section currently in view
