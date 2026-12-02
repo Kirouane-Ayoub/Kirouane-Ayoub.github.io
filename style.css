@@ -401,3 +401,7 @@ footer a:hover { color: var(--color-text); }
 .book-page-slot canvas { display: block; width: 100%; height: 100%; }
 .reader-count { font-size: 0.78rem; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) { .book-pages { padding: 0.5rem; gap: 0.5rem; height: 75vh; } }
+
+/* Long-form tutorial cards: wider, 16:9 thumbnails */
+.entry-wide { width: 340px; }
+.video-thumb { height: auto; aspect-ratio: 16 / 9; }
